@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-latest
@@ -49,3 +52,12 @@ jobs:
           name: NgocRongOnline-iOS-unsigned-ipa
           path: build/NgocRongOnline-unsigned.ipa
           retention-days: 30
+
+      - name: Publish unsigned IPA to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" build/NgocRongOnline-unsigned.ipa \
+            --title "NgocRongOnline iOS Unsigned ($TAG)" \
+            --notes "Unsigned IPA built automatically from Unity iOS Xcode project."
